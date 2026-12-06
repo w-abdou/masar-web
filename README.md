@@ -59,8 +59,3 @@ docs/                     security implementation, test cases, ZAP/Burp testing 
 - `docs/SECURITY_IMPLEMENTATION.md`: every control, where it lives in the code, and which threat (T1–T13) it addresses
 - `docs/TEST_CASES.md`: test case table for the report
 - `docs/TESTING_GUIDE.md`: step-by-step OWASP ZAP and Burp Suite testing, a live-demo script, and the evidence checklist
-
-> Only test this app on your own machine or an authorised local environment.
-
----
-Font: Manrope by The Manrope Project Authors, SIL Open Font License 1.1 (bundled in `public/fonts`). Map images are simplified illustrations, not real map data.
