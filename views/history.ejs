@@ -1,0 +1,10 @@
+<%- include('partials/head') %>
+<div class="app">
+<%- include('partials/appbar', { heading: 'Transit History' }) %>
+<main>
+  <% if (!items.length) { %><p class="hint">No transactions yet.</p><% } %>
+  <% for (const t of items) { %><%- include('partials/tx', { t }) %><% } %>
+</main>
+<%- include('partials/tabbar') %>
+</div>
+<%- include('partials/foot') %>

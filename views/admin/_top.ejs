@@ -1,0 +1,13 @@
+<%- include('../partials/head', { bodyClass: 'admin' }) %>
+<header class="admin-top"><div class="inner">
+  <strong>MASAR</strong>
+  <nav aria-label="Admin">
+    <a href="/admin" class="<%= section === 'dash' ? 'active' : '' %>">Dashboard</a>
+    <a href="/admin/network" class="<%= section === 'network' ? 'active' : '' %>">Stations &amp; routes</a>
+    <a href="/admin/audit" class="<%= section === 'audit' ? 'active' : '' %>">Audit log</a>
+    <a href="/home">Citizen app</a>
+  </nav>
+  <form method="post" action="/signout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn small white" type="submit">Sign out</button></form>
+</div></header>
+<div class="admin-wrap">
+<%- include('../partials/flash') %>

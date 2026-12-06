@@ -1,0 +1,13 @@
+<%- include('partials/head') %>
+<div class="app plain">
+<main>
+  <div class="error-page">
+    <div class="ic-wrap"><%- include('partials/icon', { name: 'alert', size: 34 }) %></div>
+    <h1><%= title %></h1>
+    <p><%= message %></p>
+    <% if (ref) { %><p class="ref muted">Reference: <%= ref %></p><% } %>
+    <a class="btn" href="<%= locals.user ? '/home' : '/signin' %>"><%= locals.user ? 'Back to Home' : 'Go to Sign In' %></a>
+  </div>
+</main>
+</div>
+<%- include('partials/foot') %>

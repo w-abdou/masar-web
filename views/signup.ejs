@@ -1,0 +1,47 @@
+<%- include('partials/head') %>
+<div class="app plain">
+<main>
+  <div class="auth">
+    <p class="wordmark">MASAR</p><div class="wordmark-bar"></div>
+    <h2>Create Account</h2>
+    <p class="lead">Enter your details to start your journey with Masar.</p>
+    <form method="post" action="/signup" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="_t" value="<%= stamp %>">
+      <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+
+      <div class="field">
+        <label for="full_name">Full Name</label>
+        <div class="input-wrap"><%- include('partials/icon', { name: 'user' }) %>
+          <input class="input" id="full_name" name="full_name" type="text" autocomplete="name" placeholder="Full name" maxlength="60" required value="<%= form.full_name || '' %>" <%- errors.full_name ? 'aria-invalid="true" aria-describedby="e-name"' : '' %>>
+        </div>
+        <% if (errors.full_name) { %><div class="error-text" id="e-name"><%= errors.full_name %></div><% } %>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <div class="input-wrap"><%- include('partials/icon', { name: 'mail' }) %>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="email" maxlength="254" required value="<%= form.email || '' %>" <%- errors.email ? 'aria-invalid="true" aria-describedby="e-email"' : '' %>>
+        </div>
+        <% if (errors.email) { %><div class="error-text" id="e-email"><%= errors.email %></div><% } %>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap has-reveal"><%- include('partials/icon', { name: 'lock' }) %>
+          <input class="input" id="password" name="password" type="password" autocomplete="new-password" placeholder="••••••••••••" minlength="10" maxlength="64" required aria-describedby="pw-hint" <%- errors.password ? 'aria-invalid="true"' : '' %>>
+          <button class="icon-btn reveal" type="button" data-reveal="password" aria-label="Show password"><%- include('partials/icon', { name: 'eye' }) %></button>
+        </div>
+        <% if (errors.password) { %><div class="error-text"><%= errors.password %></div><% } %>
+        <div class="hint" id="pw-hint"><%= policy %></div>
+      </div>
+      <label class="check">
+        <input type="checkbox" name="terms" <%= form.terms ? 'checked' : '' %>>
+        <span>I agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a></span>
+      </label>
+      <% if (errors.terms) { %><div class="error-text">&nbsp;&nbsp;<%= errors.terms %></div><% } %>
+      <button class="btn block caps" type="submit">Create Account <%- include('partials/icon', { name: 'arrow', size: 16 }) %></button>
+    </form>
+    <p class="alt">Already have an account?<a href="/signin">Sign In</a></p>
+  </div>
+</main>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,33 @@
+<%- include('partials/head') %>
+<div class="app plain">
+<main>
+  <div class="auth">
+    <p class="wordmark">MASAR</p><div class="wordmark-bar"></div>
+    <h2>Sign In</h2>
+    <p class="lead">Sign in to your Masar account</p>
+    <% if (notice) { %><div class="flash ok" role="status"><%- include('partials/icon', { name: 'check', size: 18 }) %><span><%= notice %></span></div><% } %>
+    <% if (error) { %><div class="flash err" role="alert"><%- include('partials/icon', { name: 'alert', size: 18 }) %><span><%= error %></span></div><% } %>
+    <form method="post" action="/signin" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label for="email">Email</label>
+        <div class="input-wrap"><%- include('partials/icon', { name: 'mail' }) %>
+          <input class="input" id="email" name="email" type="email" autocomplete="username" placeholder="email" maxlength="254" required value="<%= email %>" <%- error ? 'aria-invalid="true"' : '' %>>
+        </div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap has-reveal"><%- include('partials/icon', { name: 'lock' }) %>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••••••" maxlength="200" required>
+          <button class="icon-btn reveal" type="button" data-reveal="password" aria-label="Show password"><%- include('partials/icon', { name: 'eye' }) %></button>
+        </div>
+      </div>
+      <div class="row-end"><a class="link-strong" href="/forgot">Forgot Password?</a></div>
+      <button class="btn block" type="submit">Sign In</button>
+    </form>
+    <p class="alt">New to the platform?<a href="/signup">Sign Up</a></p>
+    <p class="hint center">After 5 failed attempts, sign-in is paused for 15 minutes.</p>
+  </div>
+</main>
+</div>
+<%- include('partials/foot') %>

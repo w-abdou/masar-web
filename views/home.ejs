@@ -1,0 +1,65 @@
+<%- include('partials/head') %>
+<div class="app">
+<%- include('partials/appbar', { heading: 'Masar' }) %>
+<main class="home-main">
+  <div class="map" role="img" aria-label="Map of Greater Cairo">
+    <div class="chips">
+      <a class="chip" href="<%= places.home ? '/home?q=' + encodeURIComponent(places.home) : '/profile?edit=info#info' %>"><%- include('partials/icon', { name: 'home', size: 20 }) %>Home</a>
+      <a class="chip" href="<%= places.work ? '/home?q=' + encodeURIComponent(places.work) : '/profile?edit=info#info' %>"><%- include('partials/icon', { name: 'briefcase', size: 20 }) %>Work</a>
+      <a class="chip" href="/home?q=Tahrir"><%- include('partials/icon', { name: 'clock', size: 20 }) %>Tahrir Sq.</a>
+    </div>
+    <section class="sheet" aria-label="Plan a trip">
+      <%- include('partials/flash') %>
+      <form method="get" action="/home" role="search">
+        <div class="searchbar">
+          <%- include('partials/icon', { name: 'search', size: 20, cls: 'muted' }) %>
+          <label for="q" class="sr-only">Where to?</label>
+          <input id="q" name="q" type="search" placeholder="Where to?" maxlength="60" autocomplete="off" value="<%= query %>">
+          <span class="sep"></span>
+          <button class="icon-btn" type="button" data-toggle="filters" aria-label="Filter by transport" aria-controls="filters"><%- include('partials/icon', { name: 'filter' }) %></button>
+        </div>
+        <div class="filters" id="filters">
+          <% for (const m of ['all', 'metro', 'bus', 'monorail']) { %>
+          <label><input type="radio" name="mode" value="<%= m %>" <%= mode === m ? 'checked' : '' %>><%= m === 'all' ? 'All' : m[0].toUpperCase() + m.slice(1) %></label>
+          <% } %>
+          <button class="btn small" type="submit">Apply</button>
+        </div>
+      </form>
+      <% if (searchError) { %>
+        <div class="error-text" role="alert"><%= searchError %></div>
+        <p class="hint">You searched for: <span class="mono"><%= rawQuery %></span></p>
+      <% } %>
+
+      <% if (results) { %>
+        <div class="section-label">Routes for “<%= query %>”</div>
+        <% if (!results.length && !stationHits.length) { %><p class="hint">No routes found. Try “Tahrir”, “Ramses”, “Sadat” or “Maadi”.</p><% } %>
+        <% for (const r of results) { %>
+          <a class="station" href="/journey?route=<%= r.id %>">
+            <span class="badge-ic"><%- include('partials/icon', { name: 'journey' }) %></span>
+            <span class="info"><strong><%= r.origin %> → <%= r.destination %></strong><small><%= r.modes.join(' · ') %></small></span>
+            <span class="mins"><%= r.duration_min %> MIN</span>
+          </a>
+        <% } %>
+        <% for (const s of stationHits) { %>
+          <div class="station">
+            <span class="badge-ic"><%- include('partials/icon', { name: s.kind === 'bus' ? 'bus' : 'metro' }) %></span>
+            <span class="info"><strong><%= s.name %></strong><small><%= s.lines %></small></span>
+            <span class="pill <%= s.status %>"><%= s.status %></span>
+          </div>
+        <% } %>
+      <% } %>
+
+      <div class="section-label">Nearby stations</div>
+      <% for (const s of nearby) { %>
+        <div class="station">
+          <span class="badge-ic"><%- include('partials/icon', { name: s.kind === 'bus' ? 'bus' : 'metro' }) %></span>
+          <span class="info"><strong><%= s.name %></strong><small><%= s.lines %> · <%= s.distance_m >= 1000 ? (s.distance_m / 1000).toFixed(1) + 'km' : s.distance_m + 'm' %> away</small></span>
+          <% if (s.status !== 'active' || s.next_min <= 3) { %><span class="pill <%= s.status %>"><%= s.status %></span><% } else { %><span class="mins"><%= s.next_min %> MIN</span><% } %>
+        </div>
+      <% } %>
+    </section>
+  </div>
+</main>
+<%- include('partials/tabbar') %>
+</div>
+<%- include('partials/foot') %>

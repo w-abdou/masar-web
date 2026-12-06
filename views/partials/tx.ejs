@@ -1,0 +1,8 @@
+<a class="tx" href="/wallet/tx/<%= t.id %>">
+  <div class="top">
+    <span class="ic-box <%= t.amount_piastres > 0 ? 'in' : '' %>"><%- include('icon', { name: t.icon === 'bolt' ? 'bolt' : t.icon === 'wallet' ? 'wallet' : t.icon === 'bus' ? 'bus' : 'metro' }) %></span>
+    <span class="t"><strong><%= t.title %></strong><small><%= t.subtitle %></small></span>
+    <span class="amt <%= t.amount_piastres > 0 ? 'in' : '' %>"><%= t.amount_piastres > 0 ? '+' : '-' %>EGP<%= fmt.money(t.amount_piastres) %></span>
+  </div>
+  <div class="bottom"><span><%= fmt.dayLabel(t.created_at) %>, <%= fmt.time(t.created_at) %></span><span class="settled">Settled</span></div>
+</a>

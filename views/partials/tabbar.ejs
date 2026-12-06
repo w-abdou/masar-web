@@ -1,0 +1,6 @@
+<nav class="tabbar" aria-label="Main">
+  <a href="/home" class="<%= tab === 'home' ? 'active' : '' %>" <%- tab === 'home' ? 'aria-current="page"' : '' %>><%- include('icon', { name: 'home' }) %>HOME</a>
+  <a href="/journey" class="<%= tab === 'journey' ? 'active' : '' %>" <%- tab === 'journey' ? 'aria-current="page"' : '' %>><%- include('icon', { name: 'journey' }) %>JOURNEY</a>
+  <a href="/wallet" class="<%= tab === 'tickets' ? 'active' : '' %>" <%- tab === 'tickets' ? 'aria-current="page"' : '' %>><%- include('icon', { name: 'ticket' }) %>TICKETS</a>
+  <a href="/profile" class="<%= tab === 'profile' ? 'active' : '' %>" <%- tab === 'profile' ? 'aria-current="page"' : '' %>><%- include('icon', { name: 'user' }) %>PROFILE</a>
+</nav>

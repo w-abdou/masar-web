@@ -1,0 +1,76 @@
+<%- include('partials/head') %>
+<div class="app">
+<%- include('partials/appbar', { heading: 'Journey Details' }) %>
+<main>
+  <%- include('partials/flash') %>
+  <section class="card">
+    <div class="od">
+      <span class="dot"></span><strong><%= route.origin %></strong>
+      <span class="line"></span><span></span>
+      <span></span><strong><%= route.destination %></strong>
+    </div>
+    <form class="when" method="get" action="/journey">
+      <input type="hidden" name="route" value="<%= route.id %>">
+      <button class="btn small <%= when === 'now' ? '' : 'light' %>" type="submit" name="when" value="now"><%- include('partials/icon', { name: 'clock', size: 16 }) %>Go now</button>
+      <label class="sr-only" for="at">Arrive by time</label>
+      <input class="input" id="at" type="time" name="at" value="<%= arriveInput %>">
+      <button class="btn small <%= when === 'arrive' ? '' : 'light' %>" type="submit" name="when" value="arrive"><%- include('partials/icon', { name: 'calendar', size: 16 }) %>Arrive by</button>
+    </form>
+  </section>
+
+  <section class="card navy fastest" aria-label="Fastest route">
+    <span class="eyebrow">Fastest route</span><span class="eyebrow">Arrival</span>
+    <span class="big"><%= route.duration_min %> <small>min</small></span><span class="arr"><%= fmt.time(arriveAt) %></span>
+    <div class="modes">
+      <% route.modes.forEach((m, i) => { %>
+        <% if (i) { %><%- include('partials/icon', { name: 'chevron', size: 16 }) %><% } %>
+        <span class="mode <%= i % 2 ? 'alt' : '' %>"><%- include('partials/icon', { name: /BUS/.test(m) ? 'bus' : 'metro', size: 14 }) %><%= m %></span>
+      <% }) %>
+    </div>
+  </section>
+
+  <div class="section-label">Detailed itinerary</div>
+  <div class="timeline">
+    <% route.legs.forEach((leg, i) => { %>
+      <% if (leg.type === 'walk') { %>
+        <div class="leg"><span class="node"><%- include('partials/icon', { name: 'walk', size: 20 }) %></span>
+          <div><h3><%= leg.title %></h3><p><%= leg.detail %></p></div></div>
+      <% } else if (leg.type === 'ride') { %>
+        <div class="leg <%= leg.mode === 'metro' ? 'dark-line' : 'ride-line' %>"><span class="node <%= leg.mode === 'metro' ? 'navy' : 'solid' %>"><%- include('partials/icon', { name: leg.mode === 'bus' ? 'bus' : 'metro', size: 20 }) %></span>
+          <div class="ride">
+            <div class="top"><span class="line-name"><%= leg.line %></span>
+              <span class="time"><%= fmt.time(departAt + leg.offset * 60000) %><% if (leg.onTime) { %><span class="ontime">ON TIME</span><% } %></span></div>
+            <h4><%= leg.station %></h4>
+            <ul><li>Direction: <%= leg.direction %></li><li><%= leg.stops %> stops (<%= leg.minutes %> min)</li></ul>
+          </div></div>
+      <% } else if (leg.type === 'transfer') { %>
+        <div class="leg dark-line"><span class="node"><%- include('partials/icon', { name: 'transfer', size: 20 }) %></span>
+          <div><h3><%= leg.title %> <% if (leg.live) { %><span class="live">LIVE</span><% } %></h3><p><%= leg.detail %></p>
+          <span class="crowd <%= leg.crowd %>">CROWD: <%= String(leg.crowd).toUpperCase() %></span></div></div>
+      <% } else { %>
+        <div class="leg"><span class="node ring"><%- include('partials/icon', { name: 'pin', size: 20 }) %></span>
+          <div><h3><%= leg.title %></h3><p><%= leg.detail %></p></div></div>
+      <% } %>
+    <% }) %>
+  </div>
+
+  <div class="mini-map" role="img" aria-label="Route map"></div>
+
+  <section class="card eco">
+    <span class="eyebrow">Environmental impact</span>
+    <p>This trip saves <b><%= (route.co2_saved_g / 1000).toFixed(1) %>kg</b> of CO2 compared to driving.</p>
+    <div class="bar"><%- include('partials/icon', { name: 'leaf', size: 20 }) %><span class="track"><span class="w-<%= Math.min(100, Math.max(10, Math.round(route.co2_saved_g / 200) * 10)) %>"></span></span></div>
+  </section>
+
+  <section class="card pay">
+    <div><span class="eyebrow muted">Fare</span><br><strong>EGP <%= fmt.money(route.fare_piastres) %></strong></div>
+    <form method="post" action="/journey/<%= route.id %>/pay">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="idempotency_key" value="<%= idemKey %>">
+      <button class="btn" type="submit"><%- include('partials/icon', { name: 'ticket', size: 18 }) %>Pay with Masar Pass</button>
+    </form>
+  </section>
+</main>
+<%- include('partials/tabbar') %>
+</div>
+<%- include('partials/foot') %>

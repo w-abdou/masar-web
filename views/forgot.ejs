@@ -1,0 +1,22 @@
+<%- include('partials/head') %>
+<div class="app plain">
+<main>
+  <div class="auth">
+    <p class="wordmark">MASAR</p><div class="wordmark-bar"></div>
+    <h2>Forgot Password</h2>
+    <p class="lead">Enter your email and we will send you a reset link if an account exists.</p>
+    <form method="post" action="/forgot" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label for="email">Email</label>
+        <div class="input-wrap"><%- include('partials/icon', { name: 'mail' }) %>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="email" maxlength="254" required>
+        </div>
+      </div>
+      <button class="btn block" type="submit">Send reset link</button>
+    </form>
+    <p class="alt">Remembered it?<a href="/signin">Sign In</a></p>
+  </div>
+</main>
+</div>
+<%- include('partials/foot') %>

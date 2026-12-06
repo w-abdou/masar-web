@@ -1,0 +1,33 @@
+{
+  "name": "masar-web",
+  "version": "1.0.0",
+  "description": "Masar Mobility – secure web app (Security in Software Engineering project)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:https": "node scripts/https.js",
+    "test": "node --test --test-concurrency=1 test/security.test.js",
+    "reset-db": "node scripts/reset-db.js",
+    "test:report": "node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/security-tests.xml test/security.test.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "multer": "^2.5.0",
+    "selfsigned": "^5.5.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "optionalDependencies": {
+    "better-sqlite3": "^13.2.0"
+  }
+}

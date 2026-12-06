@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<div class="app">
+<%- include('partials/appbar', { heading: 'Receipt' }) %>
+<main>
+  <section class="card">
+    <span class="eyebrow muted">Transaction #<%= tx.id %></span>
+    <h2><%= tx.title %></h2>
+    <p class="muted"><%= tx.subtitle %></p>
+    <div class="balance"><small>EGP</small><%= tx.amount_piastres > 0 ? '+' : '-' %><%= fmt.money(tx.amount_piastres) %></div>
+    <div class="list">
+      <div class="item"><span class="grow"><span class="k">Type</span><div class="val"><%= tx.kind === 'topup' ? 'Top-up' : tx.kind === 'fare' ? 'Fare' : 'Charge' %></div></span></div>
+      <div class="item"><span class="grow"><span class="k">Date</span><div class="val"><%= fmt.dateTime(tx.created_at) %></div></span></div>
+      <div class="item"><span class="grow"><span class="k">Status</span><div class="val"><span class="settled">Settled</span></div></span></div>
+      <% if (tx.idempotency_key) { %><div class="item"><span class="grow"><span class="k">Request key</span><div class="val mono"><%= tx.idempotency_key %></div></span></div><% } %>
+    </div>
+  </section>
+  <a class="btn light" href="/wallet/history">Back to history</a>
+</main>
+<%- include('partials/tabbar') %>
+</div>
+<%- include('partials/foot') %>

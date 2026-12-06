@@ -1,0 +1,18 @@
+<%- include('_top', { section: 'audit' }) %>
+<h1>Audit log</h1>
+<p class="<%= chain.ok ? 'muted' : 'error-text' %>"><%= chain.ok ? 'Hash chain verified: ' + chain.count + ' entries, none altered or removed.' : 'Hash chain BROKEN at entry #' + chain.brokenAt + ': the log was changed outside the application.' %> The table is append-only (UPDATE and DELETE are blocked in the database).</p>
+<div class="filters-bar">
+  <% for (const s of ['all','info','warn','alert']) { %><a href="/admin/audit?severity=<%= s %>" class="<%= severity === s ? 'active' : '' %>"><%= s %></a><% } %>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>#</th><th>Time</th><th>Severity</th><th>Action</th><th>Outcome</th><th>Actor</th><th>IP</th><th>User agent</th><th>Details</th><th>Hash</th></tr></thead>
+  <tbody>
+  <% for (const r of rows) { %>
+    <tr><td><%= r.id %></td><td><%= fmt.dateTime(r.ts) %></td><td><span class="sev <%= r.severity %>"><%= r.severity %></span></td>
+      <td><%= r.action %></td><td><%= r.outcome %></td><td><%= r.actor || '—' %></td><td class="mono"><%= r.ip %></td>
+      <td class="mono"><%= r.user_agent %></td><td class="mono"><%= r.details || '' %></td><td class="mono"><%= r.hash.slice(0, 12) %>…</td></tr>
+  <% } %>
+  </tbody>
+</table></div>
+</div>
+<%- include('../partials/foot') %>

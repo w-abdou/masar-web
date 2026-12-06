@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="<%= locals.lang || 'en' %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title><%= title %> · Masar</title>
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/app.css">
+<script src="/js/app.js" defer></script>
+<% if (locals.refresh) { %><meta http-equiv="refresh" content="<%= refresh %>"><% } %>
+</head>
+<body class="<%= locals.dark ? 'dark' : '' %> <%= locals.bodyClass || '' %>">

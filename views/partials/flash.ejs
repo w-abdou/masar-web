@@ -1,0 +1,2 @@
+<% if (locals.notice) { %><div class="flash ok" role="status"><%- include('icon', { name: 'check', size: 18 }) %><span><%= notice %></span></div><% } %>
+<% if (locals.alert) { %><div class="flash err" role="alert"><%- include('icon', { name: 'alert', size: 18 }) %><span><%= alert %></span></div><% } %>

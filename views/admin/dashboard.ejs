@@ -1,0 +1,50 @@
+<%- include('_top', { section: 'dash' }) %>
+<h1>Security dashboard</h1>
+<div class="tiles">
+  <div class="tile"><div class="k">Users</div><div class="v"><%= counts.users %></div></div>
+  <div class="tile"><div class="k">Active sessions</div><div class="v"><%= counts.sessions %></div></div>
+  <div class="tile"><div class="k">Failed sign-ins (24h)</div><div class="v"><%= counts.failed %></div></div>
+  <div class="tile"><div class="k">Alerts (24h)</div><div class="v"><%= counts.alerts %></div></div>
+  <div class="tile <%= chain.ok ? 'ok' : 'bad' %>"><div class="k">Audit log integrity</div><div class="v"><%= chain.ok ? 'Verified (' + chain.count + ' entries)' : 'BROKEN at entry #' + chain.brokenAt %></div></div>
+</div>
+
+<h2>Recent warnings &amp; alerts</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Time</th><th>Severity</th><th>Event</th><th>Actor</th><th>IP</th><th>Details</th></tr></thead>
+  <tbody>
+  <% if (!alerts.length) { %><tr><td colspan="6" class="muted">No warnings yet.</td></tr><% } %>
+  <% for (const a of alerts) { %>
+    <tr><td><%= fmt.dateTime(a.ts) %></td><td><span class="sev <%= a.severity %>"><%= a.severity %></span></td><td><%= a.action %> · <%= a.outcome %></td>
+      <td><%= a.actor || '—' %></td><td class="mono"><%= a.ip %></td><td class="mono"><%= a.details || '' %></td></tr>
+  <% } %>
+  </tbody>
+</table></div>
+
+<h2>Users</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Verified</th><th>Status</th><th>Role</th><th></th></tr></thead>
+  <tbody>
+  <% for (const u of users) { %>
+    <tr>
+      <td><%= u.id %></td><td><%= u.full_name %></td><td><%= u.email %></td><td><%= u.email_verified ? 'Yes' : 'No' %></td>
+      <td><%= u.locked_until > now ? 'Locked' : 'Active' %></td>
+      <td>
+        <form method="post" action="/admin/users/<%= u.id %>/role">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label class="sr-only" for="role-<%= u.id %>">Role</label>
+          <select class="input" id="role-<%= u.id %>" name="role" <%= u.id === user.id ? 'disabled' : '' %>>
+            <option value="citizen" <%= u.role === 'citizen' ? 'selected' : '' %>>Citizen</option>
+            <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>Admin</option>
+          </select>
+          <% if (u.id !== user.id) { %><button class="btn small light" type="submit">Save</button><% } %>
+        </form>
+      </td>
+      <td><% if (u.locked_until > now) { %>
+        <form method="post" action="/admin/users/<%= u.id %>/unlock"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn small" type="submit">Unlock</button></form>
+      <% } %></td>
+    </tr>
+  <% } %>
+  </tbody>
+</table></div>
+</div>
+<%- include('../partials/foot') %>

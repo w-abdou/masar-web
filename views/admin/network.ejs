@@ -1,0 +1,38 @@
+<%- include('_top', { section: 'network' }) %>
+<h1>Stations &amp; routes</h1>
+<p class="muted">Only administrators can change this data. Every route is signed with an HMAC; a row changed outside the app is withheld from passengers.</p>
+<h2>Stations</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Station</th><th>Lines</th><th>Status · Crowd · Next (min)</th></tr></thead>
+  <tbody>
+  <% for (const s of stations) { %>
+    <tr><td><strong><%= s.name %></strong></td><td><%= s.lines %></td>
+      <td><form method="post" action="/admin/stations/<%= s.id %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <select class="input" name="status" aria-label="Status"><% for (const o of ['active','delayed','closed']) { %><option <%= s.status === o ? 'selected' : '' %>><%= o %></option><% } %></select>
+        <select class="input" name="crowd" aria-label="Crowd"><% for (const o of ['low','medium','high']) { %><option <%= s.crowd === o ? 'selected' : '' %>><%= o %></option><% } %></select>
+        <input class="input num" name="next_min" inputmode="numeric" aria-label="Next arrival in minutes" value="<%= s.next_min %>">
+        <button class="btn small" type="submit">Save</button>
+      </form></td></tr>
+  <% } %>
+  </tbody>
+</table></div>
+<h2>Routes</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Route</th><th>Integrity</th><th>Duration · Fare (EGP) · Crowd</th></tr></thead>
+  <tbody>
+  <% for (const r of routes) { %>
+    <tr><td><strong><%= r.origin %> → <%= r.destination %></strong><br><span class="muted"><%= r.modes.join(' · ') %></span></td>
+      <td><span class="sev <%= r.intact ? 'info' : 'alert' %>"><%= r.intact ? 'Signed OK' : 'Tampered' %></span></td>
+      <td><form method="post" action="/admin/routes/<%= r.id %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input class="input num" name="duration_min" inputmode="numeric" aria-label="Duration in minutes" value="<%= r.duration_min %>">
+        <input class="input num" name="fare" inputmode="decimal" aria-label="Fare in EGP" value="<%= (r.fare_piastres / 100).toFixed(2) %>">
+        <select class="input" name="crowd" aria-label="Crowd"><% for (const o of ['low','medium','high']) { %><option <%= r.crowd === o ? 'selected' : '' %>><%= o %></option><% } %></select>
+        <button class="btn small" type="submit">Save &amp; re-sign</button>
+      </form></td></tr>
+  <% } %>
+  </tbody>
+</table></div>
+</div>
+<%- include('../partials/foot') %>

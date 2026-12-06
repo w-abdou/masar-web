@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+<div class="app plain">
+<main>
+  <div class="auth">
+    <p class="wordmark">MASAR</p><div class="wordmark-bar"></div>
+    <h2>Choose a new password</h2>
+    <p class="lead"><%= policy %></p>
+    <% if (error) { %><div class="flash err" role="alert"><%- include('partials/icon', { name: 'alert', size: 18 }) %><span><%= error %></span></div><% } %>
+    <form method="post" action="/reset" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="token" value="<%= token %>">
+      <div class="field">
+        <label for="password">New password</label>
+        <div class="input-wrap has-reveal"><%- include('partials/icon', { name: 'lock' }) %>
+          <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="64" required>
+          <button class="icon-btn reveal" type="button" data-reveal="password" aria-label="Show password"><%- include('partials/icon', { name: 'eye' }) %></button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="confirm">Confirm new password</label>
+        <div class="input-wrap"><%- include('partials/icon', { name: 'lock' }) %>
+          <input class="input" id="confirm" name="confirm" type="password" autocomplete="new-password" maxlength="64" required>
+        </div>
+      </div>
+      <button class="btn block" type="submit">Save new password</button>
+    </form>
+  </div>
+</main>
+</div>
+<%- include('partials/foot') %>

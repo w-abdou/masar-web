@@ -1,0 +1,131 @@
+<%- include('partials/head') %>
+<div class="app">
+<%- include('partials/appbar', { heading: 'Profile' }) %>
+<main>
+  <%- include('partials/flash') %>
+  <section class="card">
+    <div class="p-card">
+      <div class="avatar">
+        <% if (profile.avatar) { %><img src="/profile/avatar" alt="Profile photo"><% } else { %><%- include('partials/icon', { name: 'user', size: 52, sw: 1.5 }) %><% } %>
+      </div>
+      <div>
+        <h2><%= profile.full_name %></h2>
+        <div class="joined"><%- include('partials/icon', { name: 'calendar', size: 15 }) %>Joined <%= fmt.monthYear(profile.joined) %></div>
+        <span class="role"><%= profile.role %></span>
+      </div>
+    </div>
+    <form class="upload" method="post" action="/profile/avatar" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label class="sr-only" for="avatar">Profile photo</label>
+      <input id="avatar" type="file" name="avatar" accept="image/png,image/jpeg,image/webp" required>
+      <button class="btn small light" type="submit"><%- include('partials/icon', { name: 'camera', size: 16 }) %>Upload</button>
+      <div class="hint">PNG, JPEG or WebP, up to 2 MB.</div>
+    </form>
+  </section>
+
+  <section class="card navy stats">
+    <div><span class="eyebrow">Total trips</span><div class="v"><%= trips %></div></div>
+    <div><span class="eyebrow">Credits</span><div class="v sm">EGP <%= fmt.money(balance) %></div></div>
+  </section>
+
+  <h3 class="group-title" id="info">Personal Info</h3>
+  <div class="list">
+    <div class="item"><span class="grow"><span class="k">Full name</span><div class="val"><%= profile.full_name %></div></span>
+      <a class="edit" href="/profile?edit=info#info" aria-label="Edit full name"><%- include('partials/icon', { name: 'edit', size: 20 }) %></a></div>
+    <div class="item"><span class="grow"><span class="k">Email address</span><div class="val"><%= profile.email %></div>
+      <% if (profile.pending_email) { %><div class="hint">Waiting for confirmation: <%= profile.pending_email %></div><% } %></span>
+      <a class="edit" href="/profile?edit=email#security" aria-label="Change email"><%- include('partials/icon', { name: 'edit', size: 20 }) %></a></div>
+    <div class="item"><span class="grow"><span class="k">Phone number</span><div class="val"><%= profile.phone || 'Not set' %></div></span>
+      <a class="edit" href="/profile?edit=info#info" aria-label="Edit phone number"><%- include('partials/icon', { name: 'edit', size: 20 }) %></a></div>
+    <div class="item"><span class="grow"><span class="k">Saved places</span><div class="val">Home: <%= profile.home || '—' %> · Work: <%= profile.work || '—' %></div></span>
+      <a class="edit" href="/profile?edit=info#info" aria-label="Edit saved places"><%- include('partials/icon', { name: 'edit', size: 20 }) %></a></div>
+    <% if (open === 'info') { %>
+    <form class="panel" method="post" action="/profile/info" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label for="full_name">Full name</label><input class="input" id="full_name" name="full_name" maxlength="60" value="<%= profile.full_name %>" required>
+        <% if (errors.full_name) { %><div class="error-text"><%= errors.full_name %></div><% } %></div>
+      <div class="field"><label for="phone">Phone number</label><input class="input" id="phone" name="phone" inputmode="tel" maxlength="16" placeholder="+201012345678" value="<%= profile.phone %>">
+        <% if (errors.phone) { %><div class="error-text"><%= errors.phone %></div><% } %></div>
+      <div class="field"><label for="home_place">Home (saved place)</label><input class="input" id="home_place" name="home_place" maxlength="60" value="<%= profile.home %>">
+        <% if (errors.home_place) { %><div class="error-text"><%= errors.home_place %></div><% } %></div>
+      <div class="field"><label for="work_place">Work (saved place)</label><input class="input" id="work_place" name="work_place" maxlength="60" value="<%= profile.work %>">
+        <% if (errors.work_place) { %><div class="error-text"><%= errors.work_place %></div><% } %></div>
+      <div class="hint">Phone number and saved places are stored encrypted.</div>
+      <div class="actions"><button class="btn small" type="submit">Save</button><a class="btn small light" href="/profile">Cancel</a></div>
+    </form>
+    <% } %>
+  </div>
+
+  <h3 class="group-title" id="security">Security</h3>
+  <div class="list">
+    <a class="item" href="/profile?edit=password#security"><span class="sec-ic"><%- include('partials/icon', { name: 'key', size: 18 }) %></span><span class="grow">Change Password</span><%- include('partials/icon', { name: 'chevron', size: 18 }) %></a>
+    <% if (open === 'password') { %>
+    <form class="panel" method="post" action="/profile/password" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label for="current_password">Current password</label><input class="input" id="current_password" type="password" name="current_password" autocomplete="current-password" maxlength="200" required>
+        <% if (errors.current_password) { %><div class="error-text"><%= errors.current_password %></div><% } %></div>
+      <div class="field"><label for="new_password">New password</label><input class="input" id="new_password" type="password" name="new_password" autocomplete="new-password" maxlength="64" required>
+        <% if (errors.new_password) { %><div class="error-text"><%= errors.new_password %></div><% } %><div class="hint"><%= policy %></div></div>
+      <div class="field"><label for="confirm_password">Confirm new password</label><input class="input" id="confirm_password" type="password" name="confirm_password" autocomplete="new-password" maxlength="64" required></div>
+      <div class="actions"><button class="btn small" type="submit">Change password</button><a class="btn small light" href="/profile">Cancel</a></div>
+    </form>
+    <% } %>
+    <a class="item" href="/profile?edit=email#security"><span class="sec-ic"><%- include('partials/icon', { name: 'mail', size: 18 }) %></span><span class="grow">Change Email</span><%- include('partials/icon', { name: 'chevron', size: 18 }) %></a>
+    <% if (open === 'email') { %>
+    <form class="panel" method="post" action="/profile/email" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label for="new_email">New email</label><input class="input" id="new_email" type="email" name="new_email" maxlength="254" required>
+        <% if (errors.new_email) { %><div class="error-text"><%= errors.new_email %></div><% } %></div>
+      <div class="field"><label for="email_password">Current password</label><input class="input" id="email_password" type="password" name="current_password" autocomplete="current-password" maxlength="200" required>
+        <% if (errors.email_password) { %><div class="error-text"><%= errors.email_password %></div><% } %></div>
+      <div class="hint">We will send a confirmation link to the new address.</div>
+      <div class="actions"><button class="btn small" type="submit">Send confirmation</button><a class="btn small light" href="/profile">Cancel</a></div>
+    </form>
+    <% } %>
+    <form method="post" action="/signout"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="item" type="submit"><span class="sec-ic"><%- include('partials/icon', { name: 'logout', size: 18 }) %></span><span class="grow">Sign Out</span></button></form>
+  </div>
+
+  <form method="post" action="/profile/preferences" data-autosubmit>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h3 class="group-title">Preferences</h3>
+    <div class="list">
+      <label class="item"><%- include('partials/icon', { name: 'bell', size: 20 }) %><span class="grow">Push Notifications</span>
+        <span class="switch"><input type="checkbox" name="push" <%= profile.push ? 'checked' : '' %>><span></span></span></label>
+      <label class="item"><%- include('partials/icon', { name: 'mail', size: 20 }) %><span class="grow">Email Updates</span>
+        <span class="switch"><input type="checkbox" name="email_updates" <%= profile.emailUpd ? 'checked' : '' %>><span></span></span></label>
+      <label class="item"><%- include('partials/icon', { name: 'moon', size: 20 }) %><span class="grow">Dark Mode</span>
+        <span class="switch"><input type="checkbox" name="dark_mode" <%= profile.dark ? 'checked' : '' %>><span></span></span></label>
+    </div>
+    <h3 class="group-title">App Settings</h3>
+    <div class="list">
+      <label class="item" for="lang"><%- include('partials/icon', { name: 'globe', size: 20 }) %><span class="grow">Language</span>
+        <select class="inline" id="lang" name="lang"><option value="en" <%= profile.lang === 'en' ? 'selected' : '' %>>English</option><option value="ar" <%= profile.lang === 'ar' ? 'selected' : '' %>>Arabic</option></select></label>
+      <div class="prefs-save"><button class="btn small" type="submit">Save preferences</button></div>
+    </div>
+  </form>
+  <div class="list">
+    <form method="post" action="/profile/clear-cache"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="item" type="submit"><%- include('partials/icon', { name: 'broom', size: 20 }) %><span class="grow">Clear Cache</span><span class="side">Clear</span></button></form>
+  </div>
+
+  <section class="danger" id="danger">
+    <h3>Danger Zone</h3>
+    <p>Permanently remove your account and all associated data from Masar Mobility.</p>
+    <% if (open === 'delete') { %>
+    <form method="post" action="/profile/delete" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label for="delete_password">Current password</label><input class="input" id="delete_password" type="password" name="current_password" autocomplete="current-password" maxlength="200" required>
+        <% if (errors.delete_password) { %><div class="error-text"><%= errors.delete_password %></div><% } %></div>
+      <div class="field"><label for="confirm">Type DELETE to confirm</label><input class="input" id="confirm" name="confirm" maxlength="10" autocomplete="off" required>
+        <% if (errors.delete_confirm) { %><div class="error-text"><%= errors.delete_confirm %></div><% } %></div>
+      <button class="btn danger block" type="submit">Delete my account permanently</button>
+    </form>
+    <% } else { %>
+    <a class="btn danger block" href="/profile?edit=delete#danger">Delete Account</a>
+    <% } %>
+  </section>
+</main>
+<%- include('partials/tabbar') %>
+</div>
+<%- include('partials/foot') %>

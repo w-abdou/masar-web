@@ -1,0 +1,24 @@
+<header class="appbar">
+  <button class="icon-btn" type="button" data-drawer-open aria-label="Open menu" aria-controls="drawer"><%- include('icon', { name: 'menu', size: 26 }) %></button>
+  <h1><%= heading %></h1>
+</header>
+<div class="drawer-backdrop" data-drawer-close></div>
+<aside class="drawer" id="drawer" aria-label="Main menu">
+  <header>
+    <strong><%= user.full_name %></strong>
+    <span><%= user.email %></span>
+    <button class="icon-btn close" type="button" data-drawer-close aria-label="Close menu"><%- include('icon', { name: 'close' }) %></button>
+  </header>
+  <nav>
+    <a href="/home"><%- include('icon', { name: 'home' }) %>Home</a>
+    <a href="/journey"><%- include('icon', { name: 'journey' }) %>Journey</a>
+    <a href="/wallet"><%- include('icon', { name: 'ticket' }) %>Tickets</a>
+    <a href="/wallet/history"><%- include('icon', { name: 'history' }) %>Transit history</a>
+    <a href="/profile"><%- include('icon', { name: 'user' }) %>Profile</a>
+    <% if (user.role === 'admin') { %><a href="/admin"><%- include('icon', { name: 'shield' }) %>Admin console</a><% } %>
+    <form method="post" action="/signout">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit"><%- include('icon', { name: 'logout' }) %>Sign out</button>
+    </form>
+  </nav>
+</aside>

@@ -1,0 +1,56 @@
+<%- include('partials/head') %>
+<div class="app">
+<%- include('partials/appbar', { heading: 'Tickets' }) %>
+<main>
+  <%- include('partials/flash') %>
+  <section class="pass" aria-label="Masar Pass card">
+    <div class="row">
+      <div>
+        <div class="small">Masar Pass</div>
+        <div class="tier"><%= user.role === 'admin' ? 'STAFF' : 'CITIZEN' %></div>
+        <div class="small">Card holder</div>
+        <div class="holder"><%= user.full_name %></div>
+      </div>
+      <div class="valid"><%- include('partials/icon', { name: 'nfc', size: 26 }) %><br><span class="small">Valid thru</span><div><%= card.valid_thru %></div></div>
+    </div>
+    <div class="num" aria-label="Card number ending in <%= card.last4 %>">• • • • • • • <%= card.last4 %></div>
+  </section>
+
+  <section class="card">
+    <div class="balance-head"><h2>Available Balance</h2><span class="status-pill">Active account</span></div>
+    <div class="balance"><small>EGP</small><%= fmt.moneyShort(balance) %></div>
+    <details class="topup" <%= formError ? 'open' : '' %>>
+      <summary class="btn block"><%- include('partials/icon', { name: 'plus', size: 20 }) %>Add Funds</summary>
+      <form class="topup-form" method="post" action="/wallet/topup" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="idempotency_key" value="<%= idemKey %>">
+        <div class="presets">
+          <% for (const p of [50, 100, 200]) { %><button type="button" data-amount="<%= p %>">EGP <%= p %></button><% } %>
+        </div>
+        <div>
+          <label class="label" for="amount">Amount (EGP <%= limits.minTopUp %>–<%= limits.maxTopUp %>)</label>
+          <input class="input" id="amount" name="amount" inputmode="decimal" placeholder="e.g. 100" maxlength="8" required <%- formError ? 'aria-invalid="true"' : '' %>>
+          <% if (formError) { %><div class="error-text"><%= formError %></div><% } %>
+          <div class="hint">Demo payment: no real card is charged. Funds are added by the server only.</div>
+        </div>
+        <button class="btn block" type="submit">Confirm top-up</button>
+      </form>
+    </details>
+  </section>
+
+  <div class="list-head"><h2>Recent Transit Activity</h2><a href="/wallet/history">View All History <%- include('partials/icon', { name: 'arrow', size: 14 }) %></a></div>
+  <% if (!recent.length) { %><p class="hint">No activity yet. Add funds and pay for a trip from Journey.</p><% } %>
+  <% recent.forEach((t, i) => { %>
+    <%- include('partials/tx', { t }) %>
+    <% if (i === 1) { %>
+      <section class="insight">
+        <span class="eyebrow">Monthly transit insight</span>
+        <p>You've taken <%= monthTrips %> <%= monthTrips === 1 ? 'trip' : 'trips' %> this month with your Masar Pass.</p>
+        <a class="btn white small" href="/wallet/history">View Full History</a>
+      </section>
+    <% } %>
+  <% }) %>
+</main>
+<%- include('partials/tabbar') %>
+</div>
+<%- include('partials/foot') %>
